@@ -806,6 +806,29 @@ export function BodyFatChart({
   );
 }
 
+/** Waist-to-height ratio over time with the "keep it under 0.5" risk cutoffs.
+ * Unlike BMI, it isn't fooled by muscle, so it's a useful central-adiposity
+ * companion to the BMI and body-fat charts. */
+export function WaistToHeightChart({ data, granularity, start, end }: MetricChartProps) {
+  return (
+    <MeasurementChart
+      title="Waist-to-height"
+      data={data}
+      unit=""
+      digits={2}
+      bands={[
+        { y: 0.6, label: "High risk" },
+        { y: 0.5, label: "Increased risk" },
+        { y: 0.4, label: "Healthy" },
+      ]}
+      granularity={granularity}
+      start={start}
+      end={end}
+      emptyHint="Log a waist measurement and set your height to see the ratio."
+    />
+  );
+}
+
 const MARKER_COLOR = "#a855f7";
 
 /** A blood/lab marker over time overlaid on body weight (dual y-axis), to see

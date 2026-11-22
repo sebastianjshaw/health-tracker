@@ -71,6 +71,11 @@ export const BodyFatChart = dynamic(
   { ssr: false, loading: makeSkeleton(200) },
 );
 
+export const WaistToHeightChart = dynamic(
+  () => import("./Charts").then((m) => ({ default: m.WaistToHeightChart })),
+  { ssr: false, loading: makeSkeleton(200) },
+);
+
 export const CompositionChart = dynamic(
   () => import("./Charts").then((m) => ({ default: m.CompositionChart })),
   { ssr: false, loading: makeSkeleton(200) },

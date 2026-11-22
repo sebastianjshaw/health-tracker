@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { Card, SegmentedControl, Stat, type StatTone } from "@/components/ui";
 import { round1 } from "@/lib/format";
 import { Meal } from "@/lib/constants";
-import { bmi, bmiClass } from "@/lib/health";
+import { bmi, bmiClass, waistToHeight, whtrClass } from "@/lib/health";
 import {
   BmiChart,
   BodyFatChart,
+  WaistToHeightChart,
   CalorieChart,
   CompositionChart,
   EnergyBalanceChart,
@@ -161,6 +162,10 @@ export function StatsView({
   // Derived from each weigh-in: BMI (weight + height) and the logged body-fat %.
   const bmiSeries = fWeight.map((w) => ({ date: w.date, value: bmi(w.weight, heightCm) }));
   const bodyFatSeries = fWeight.map((w) => ({ date: w.date, value: w.bodyFat }));
+  const whtrSeries = fWeight.map((w) => ({
+    date: w.date,
+    value: waistToHeight(w.waist ?? null, heightCm),
+  }));
 
   // ---- summary metrics ----
   const wFirst = fWeight[0]?.weight;
@@ -174,6 +179,12 @@ export function StatsView({
   const bmiVal = wLast != null ? bmi(wLast, heightCm) : null;
   const bmiTone: Tone =
     bmiVal == null ? "none" : bmiVal < 18.5 ? "even" : bmiVal < 25 ? "good" : bmiVal < 30 ? "even" : "bad";
+
+  // Waist-to-height from the range's latest waist measurement (tracks the range control).
+  const waistLast = last(fWeight.filter((w) => w.waist != null))?.waist ?? null;
+  const whtrVal = waistToHeight(waistLast, heightCm);
+  const whtrTone: Tone =
+    whtrVal == null ? "none" : whtrVal < 0.5 ? "good" : whtrVal < 0.6 ? "even" : "bad";
 
   const logged = fCalories.filter((d) => d.kcal > 0);
   const avgCal = logged.length
@@ -236,6 +247,12 @@ export function StatsView({
           tone={bmiTone}
         />
         <Metric
+          label="Waist-to-height"
+          value={whtrVal != null ? `${whtrVal.toFixed(2)}` : "—"}
+          sub={whtrVal != null ? whtrClass(whtrVal) : heightCm ? "log waist" : "set height"}
+          tone={whtrTone}
+        />
+        <Metric
           label="Calories / day"
           value={avgCal != null ? `${avgCal}` : "—"}
           sub={`vs ${targets.kcal} target`}
@@ -288,6 +305,12 @@ export function StatsView({
         <BodyFatChart
           data={bodyFatSeries}
           sex={sex}
+          granularity={group}
+          start={startOf(fWeight)}
+          end={today}
+        />
+        <WaistToHeightChart
+          data={whtrSeries}
           granularity={group}
           start={startOf(fWeight)}
           end={today}

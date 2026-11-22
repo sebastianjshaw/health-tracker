@@ -73,6 +73,8 @@ export type WeightPoint = {
   /** Scale-measured bone mass (kg), when available — used to split fat-free mass
    * into lean (soft) + bone for the composition chart. */
   boneMass?: number | null;
+  /** Tape-measured waist (cm), when logged — drives the waist-to-height ratio. */
+  waist?: number | null;
 };
 
 /** Weigh-ins ascending. Optionally bounded to an inclusive [from, to] range. */
@@ -94,6 +96,7 @@ export async function getWeightSeries(from?: string, to?: string): Promise<Weigh
     bodyFat: r.bodyFatPct ?? null,
     leanMass: r.leanMassKg ?? null,
     boneMass: r.boneMassKg ?? null,
+    waist: r.waistCm ?? null,
   }));
 }
 
