@@ -687,7 +687,15 @@ function MeasurementChart({
                   stroke={AXIS}
                   fontSize={11}
                 />
-                <YAxis stroke={AXIS} fontSize={11} width={40} domain={[lo, hi]} />
+                <YAxis
+                  stroke={AXIS}
+                  fontSize={11}
+                  width={40}
+                  domain={[lo, hi]}
+                  // Round ticks to the metric's precision so float math (e.g.
+                  // 0.1 steps) doesn't surface as 0.30000001.
+                  tickFormatter={(v) => `${Number(Number(v).toFixed(digits))}`}
+                />
                 <Tooltip
                   contentStyle={tooltipStyle}
                   labelFormatter={(label) =>
