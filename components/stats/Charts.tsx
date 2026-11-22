@@ -610,6 +610,11 @@ function MeasurementChart({
   start,
   end,
   emptyHint,
+  // Y-axis padding beyond the data/band range, and the step the domain snaps
+  // outward to. Defaults suit integer-scale metrics (BMI, %, bpm); small-scale
+  // ratios (e.g. waist-to-height) pass a fraction so the axis stays tight.
+  yPad = 1,
+  ySnap = 1,
 }: {
   title: string;
   data: MetricPoint[];
@@ -621,6 +626,8 @@ function MeasurementChart({
   start?: string;
   end?: string;
   emptyHint: string;
+  yPad?: number;
+  ySnap?: number;
 }) {
   const isDay = granularity === "day";
   const s = start ?? data[0]?.date ?? "";
@@ -650,9 +657,10 @@ function MeasurementChart({
 
   const vals = present.map((d) => d.value);
   const bandYs = bands.map((b) => b.y);
-  // Scope the y-axis to include the cutoff lines so they're always visible.
-  const lo = vals.length ? Math.floor(Math.min(...vals, ...bandYs) - 1) : 0;
-  const hi = vals.length ? Math.ceil(Math.max(...vals, ...bandYs) + 1) : 1;
+  // Scope the y-axis to include the cutoff lines so they're always visible,
+  // snapping the padded range outward to a clean step.
+  const lo = vals.length ? Math.floor((Math.min(...vals, ...bandYs) - yPad) / ySnap) * ySnap : 0;
+  const hi = vals.length ? Math.ceil((Math.max(...vals, ...bandYs) + yPad) / ySnap) * ySnap : ySnap;
   const latest = vals.length ? vals[vals.length - 1] : null;
   const fmt = (v: number) => `${v.toFixed(digits)}${unit ? ` ${unit}` : ""}`;
   const summary = latest != null ? `${title}: latest ${fmt(latest)}.` : `No ${title.toLowerCase()} in range.`;
@@ -816,6 +824,8 @@ export function WaistToHeightChart({ data, granularity, start, end }: MetricChar
       data={data}
       unit=""
       digits={2}
+      yPad={0.05}
+      ySnap={0.1}
       bands={[
         { y: 0.6, label: "High risk" },
         { y: 0.5, label: "Increased risk" },
