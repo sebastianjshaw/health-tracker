@@ -1,6 +1,16 @@
-import "dotenv/config";
-import { db } from "./index";
+import { config } from "dotenv";
+config({ path: ".env.local" });
+config(); // .env, without overriding .env.local
+
+// Standalone client: db/index pulls in `server-only`, which only resolves inside
+// Next, so importing it here would crash the script.
+import { createClient } from "@libsql/client";
+import { drizzle } from "drizzle-orm/libsql";
 import { foods, recurringFoods } from "./schema";
+
+const url = process.env.DATABASE_URL ?? "file:local.db";
+const isRemote = url.startsWith("libsql://") || url.startsWith("http");
+const db = drizzle(createClient(isRemote ? { url, authToken: process.env.DATABASE_AUTH_TOKEN } : { url }));
 
 async function main() {
   const sample = [
